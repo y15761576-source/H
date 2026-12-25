@@ -1,0 +1,60 @@
+name: Build Blender Asset Pack
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-assets.yml'
+      - 'source/blender/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-assets:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender and ZIP tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender zip
+          blender --version
+
+      - name: Generate 3D assets
+        run: |
+          mkdir -p build
+          blender -b --python source/blender/generate_assets.py
+
+      - name: Package complete batch
+        run: |
+          cp source/blender/generate_assets.py build/generate_assets.py
+          cd build
+          zip -qr ../EndlessRunner-AssetPack.zip .
+          cd ..
+
+      - name: Upload downloadable workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EndlessRunner-AssetPack
+          path: EndlessRunner-AssetPack.zip
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Commit ZIP into repository
+        run: |
+          mkdir -p releases
+          cp EndlessRunner-AssetPack.zip releases/EndlessRunner-AssetPack.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add releases/EndlessRunner-AssetPack.zip
+          if git diff --cached --quiet; then
+            echo "No ZIP changes to commit."
+          else
+            git commit -m "Build Blender asset pack"
+            git push
+          fi

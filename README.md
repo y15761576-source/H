@@ -6,7 +6,9 @@ This repository is the source of truth for the game's visual asset pack.
 
 - Repository initialized from an empty GitHub repository.
 - Blender is not currently available in the execution environment used for this session. The local Blender installation attempt did not complete.
-- No production 3D models, rigs, animations, textures, or UI exports have been generated or uploaded yet.
+- Prototype batch 01 has been generated locally: 12 static low-poly world blockouts, 5 static gameplay props, and 1 prototype UI icon atlas (18 files total; 17 GLB + 1 PNG).
+- The binary exports are not uploaded to GitHub yet. The repository currently contains the documentation only.
+- No character models, rigs, animation clips, or editable .blend source files have been generated.
 - Do not treat design targets or planned asset names as completed deliverables.
 
 ## Target visual direction

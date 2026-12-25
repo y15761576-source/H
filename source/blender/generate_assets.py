@@ -48,7 +48,7 @@ def cube(name, loc, scale, material, bevel=0.08):
     if material:o.data.materials.append(material)
     if bevel:
         mod=o.modifiers.new("Soft_Edges","BEVEL"); mod.width=bevel; mod.segments=2
-        o.modifiers.new("Weighted_Normals","WEIGHTED_NORMAL")
+        # Weighted Normal omitted for Blender 3.x headless compatibility.
     return o
 
 def ico(name, loc, scale, material, subdivisions=1):
@@ -74,9 +74,14 @@ def setup_camera():
     fill.rotation_euler=(0,0,0)
     scene=bpy.context.scene
     engine_ids={item.identifier for item in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items}
-    scene.render.engine='BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in engine_ids else 'BLENDER_EEVEE'
-    eevee=getattr(scene,'eevee',None)
-    if eevee and hasattr(eevee,'taa_render_samples'): eevee.taa_render_samples=24
+    scene.render.engine='BLENDER_WORKBENCH'
+    scene.display.shading.light='STUDIO'
+    scene.display.shading.color_type='MATERIAL'
+    scene.display.shading.show_shadows=True
+    scene.display.shading.show_cavity=True
+    scene.display.shading.cavity_type='WORLD'
+    scene.display.shading.background_type='WORLD'
+    scene.world.color=(0.12,0.12,0.12)
     scene.render.resolution_x=960; scene.render.resolution_y=640; scene.render.resolution_percentage=100
     scene.world.color=(0.12,0.12,0.12)
     scene.view_settings.view_transform='Standard'

@@ -56,5 +56,6 @@ jobs:
             echo "No ZIP changes to commit."
           else
             git commit -m "Build Blender asset pack"
-            git push
+            git pull --rebase origin main
+          git push
           fi

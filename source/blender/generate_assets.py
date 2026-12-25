@@ -36,8 +36,10 @@ def mat(name, color, metallic=0.0, rough=0.7, emission=0.0):
     bs.inputs["Metallic"].default_value=metallic
     bs.inputs["Roughness"].default_value=rough
     if emission:
-        bs.inputs["Emission Color"].default_value=color
-        bs.inputs["Emission Strength"].default_value=emission
+        emission_socket = bs.inputs.get("Emission Color") or bs.inputs.get("Emission")
+        if emission_socket: emission_socket.default_value=color
+        strength_socket = bs.inputs.get("Emission Strength")
+        if strength_socket: strength_socket.default_value=emission
     return m
 
 def cube(name, loc, scale, material, bevel=0.08):
@@ -70,8 +72,11 @@ def setup_camera():
     key.rotation_euler=(0,0,0)
     bpy.ops.object.light_add(type='AREA', location=(-10,5,8)); fill=bpy.context.object; fill.data.energy=900; fill.data.size=9
     fill.rotation_euler=(0,0,0)
-    scene=bpy.context.scene; scene.render.engine='BLENDER_EEVEE_NEXT'
-    scene.eevee.taa_render_samples=24
+    scene=bpy.context.scene
+    engine_ids={item.identifier for item in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items}
+    scene.render.engine='BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in engine_ids else 'BLENDER_EEVEE'
+    eevee=getattr(scene,'eevee',None)
+    if eevee and hasattr(eevee,'taa_render_samples'): eevee.taa_render_samples=24
     scene.render.resolution_x=960; scene.render.resolution_y=640; scene.render.resolution_percentage=100
     scene.world.color=(0.12,0.12,0.12)
     scene.view_settings.view_transform='Standard'

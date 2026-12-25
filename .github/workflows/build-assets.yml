@@ -22,8 +22,9 @@ jobs:
       - name: Install Blender and headless display dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender zip xvfb libgl1-mesa-dri libxi6 libxrender1 libxkbcommon0
+          sudo apt-get install -y blender zip xvfb libgl1-mesa-dri libxi6 libxrender1 libxkbcommon0 python3-numpy
           blender --version
+          python3 -c 'import numpy; print("System NumPy:", numpy.__version__)'
           xvfb-run --auto-servernum --server-args="-screen 0 1280x1024x24" glxinfo -B || true
 
       - name: Generate 3D assets
@@ -31,6 +32,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           mkdir -p build
+          export PYTHONPATH=/usr/lib/python3/dist-packages:$PYTHONPATH
           xvfb-run --auto-servernum --server-args="-screen 0 1280x1024x24" blender -b --factory-startup --python source/blender/generate_assets.py
 
       - name: Verify generated files

@@ -19,16 +19,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Blender and ZIP tools
+      - name: Install Blender and headless display dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender zip
+          sudo apt-get install -y blender zip xvfb libgl1-mesa-dri libxi6 libxrender1 libxkbcommon0
           blender --version
+          xvfb-run --auto-servernum --server-args="-screen 0 1280x1024x24" glxinfo -B || true
 
       - name: Generate 3D assets
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           mkdir -p build
-          blender -b --python source/blender/generate_assets.py
+          xvfb-run --auto-servernum --server-args="-screen 0 1280x1024x24" blender -b --factory-startup --python source/blender/generate_assets.py
+
+      - name: Verify generated files
+        run: |
+          test -s build/asset_manifest.json
+          test -s build/EndlessRunner_AssetWorkbench.blend
+          test "$(find build/assets -name '*.glb' | wc -l)" -ge 17
+          test "$(find build -name '*.png' | wc -l)" -ge 12
+          find build -type f -printf '%p %s bytes\n' | sort
 
       - name: Package complete batch
         run: |
@@ -36,6 +47,7 @@ jobs:
           cd build
           zip -qr ../EndlessRunner-AssetPack.zip .
           cd ..
+          unzip -t EndlessRunner-AssetPack.zip
 
       - name: Upload downloadable workflow artifact
         uses: actions/upload-artifact@v4
@@ -57,5 +69,5 @@ jobs:
           else
             git commit -m "Build Blender asset pack"
             git pull --rebase origin main
-          git push
+            git push
           fi
